@@ -1,0 +1,7 @@
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.item { padding: 20px; }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.item h2 { margin: 0; font-size: 18px; }
+.item ol { padding-left: 18px; color: var(--muted); }
+.actions { display: flex; gap: 8px; }
+@media (max-width: 860px) { .cards { grid-template-columns: 1fr; } }

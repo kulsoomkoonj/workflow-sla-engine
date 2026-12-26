@@ -1,0 +1,63 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Executive overview</h1>
+      <p>Live SLA posture across active approval work.</p>
+    </div>
+    <a class="btn" routerLink="/requests/new">New request</a>
+  </div>
+
+  @if (error()) { <p class="error">{{ error() }}</p> }
+
+  @if (metrics(); as data) {
+    <div class="kpis">
+      <article class="card kpi"><span>Active requests</span><strong>{{ data.activeRequests }}</strong></article>
+      <article class="card kpi"><span>Pending approvals</span><strong>{{ data.pendingApprovals }}</strong></article>
+      <article class="card kpi"><span>SLA compliance</span><strong>{{ data.slaComplianceRate }}%</strong></article>
+      <article class="card kpi"><span>Overdue escalations</span><strong>{{ data.overdueEscalations }}</strong></article>
+      <article class="card kpi"><span>Approaching SLA</span><strong>{{ data.approachingSla }}</strong></article>
+      <article class="card kpi"><span>Avg cycle hours</span><strong>{{ data.averageCycleHours }}</strong></article>
+    </div>
+
+    <div class="grid">
+      <section class="card block">
+        <h2>Attention queue</h2>
+        @if (data.attentionQueue.length === 0) {
+          <p class="empty">No approaching or breached stages.</p>
+        } @else {
+          <table class="table">
+            <thead><tr><th>Request</th><th>Stage</th><th>SLA</th><th>Due</th></tr></thead>
+            <tbody>
+              @for (item of data.attentionQueue; track item.id) {
+                <tr>
+                  <td><a [routerLink]="['/requests', item.id]">{{ item.requestNumber }} · {{ item.title }}</a></td>
+                  <td>{{ item.currentStageName }}</td>
+                  <td><span class="pill" [class.warn]="item.currentSlaState === 'approaching'" [class.danger]="item.currentSlaState === 'breached'">{{ slaLabel(item.currentSlaState) }}</span></td>
+                  <td>{{ formatWhen(item.currentStageDueAt) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+      <section class="card block">
+        <h2>Stage throughput</h2>
+        @if (data.stageThroughput.length === 0) {
+          <p class="empty">No completed stages yet.</p>
+        } @else {
+          <ul class="throughput">
+            @for (row of data.stageThroughput; track row.stageName) {
+              <li>
+                <div>
+                  <strong>{{ row.stageName }}</strong>
+                  <span class="muted">{{ row.completedCount }} completed</span>
+                </div>
+                <span>{{ row.averageHours }}h avg</span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+  }
+</div>

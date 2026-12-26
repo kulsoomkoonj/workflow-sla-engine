@@ -1,0 +1,69 @@
+@if (request(); as item) {
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <p class="muted"><a routerLink="/requests">Requests</a> / {{ item.requestNumber }}</p>
+        <h1>{{ item.title }}</h1>
+        <p>{{ item.templateName }} · {{ item.requesterDisplayName }} · {{ item.priority }} priority</p>
+      </div>
+      <span class="pill info">{{ item.status }}</span>
+    </div>
+
+    <div class="layout">
+      <section class="card summary">
+        <h2>Request</h2>
+        <p>{{ item.description }}</p>
+        <h3>Justification</h3>
+        <p>{{ item.businessJustification }}</p>
+        <dl>
+          <div><dt>Amount</dt><dd>{{ formatMoney(item.amount) }}</dd></div>
+          <div><dt>Cost center</dt><dd>{{ item.costCenter || '—' }}</dd></div>
+          <div><dt>Submitted</dt><dd>{{ formatWhen(item.submittedAt) }}</dd></div>
+        </dl>
+        <div class="actions">
+          @if (item.status === 'Draft') { <button class="btn" type="button" (click)="submitDraft()">Submit</button> }
+          @if (item.status === 'ChangesRequested' && item.canEdit) { <button class="btn" type="button" (click)="resubmit()">Resubmit</button> }
+          @if (item.canCancel) { <button class="btn secondary" type="button" (click)="cancel()">Cancel</button> }
+        </div>
+      </section>
+
+      <section class="card timeline">
+        <h2>Stage timeline</h2>
+        <ol>
+          @for (stage of item.stages; track stage.id) {
+            <li [class.active]="stage.status === 'Active' || stage.status === 'Escalated'">
+              <div class="dot"></div>
+              <div>
+                <div class="stage-head">
+                  <strong>{{ stage.sortOrder }}. {{ stage.name }}</strong>
+                  <span class="pill" [class.ok]="stage.status === 'Approved'" [class.warn]="stage.slaState === 'approaching'" [class.danger]="stage.slaState === 'breached' || stage.status === 'Rejected'">{{ stage.status }}</span>
+                </div>
+                <p class="muted">{{ stage.requiredRole }} · {{ stage.slaHours }}h SLA · {{ slaLabel(stage.slaState) }}</p>
+                <p class="muted">Due {{ formatWhen(stage.dueAt) }}</p>
+                @if (stage.decisionRationale) {
+                  <p>{{ stage.decisionByDisplayName }}: {{ stage.decisionRationale }}</p>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+
+    @if (item.canActOnCurrentStage && currentStage(); as stage) {
+      <section class="card decision">
+        <h2>Decision · {{ stage.name }}</h2>
+        <p class="muted">{{ stage.instructions }}</p>
+        <textarea [ngModel]="rationale()" (ngModelChange)="rationale.set($event)" placeholder="Rationale is required for reject or request changes."></textarea>
+        @if (error()) { <p class="error">{{ error() }}</p> }
+        <div class="actions">
+          <button class="btn" type="button" [disabled]="busy()" (click)="decide('approve')">Approve</button>
+          <button class="btn secondary" type="button" [disabled]="busy()" (click)="decide('changes')">Request changes</button>
+          <button class="btn danger" type="button" [disabled]="busy()" (click)="decide('reject')">Reject</button>
+        </div>
+      </section>
+    } @else if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  </div>
+}

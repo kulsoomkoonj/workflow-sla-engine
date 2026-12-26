@@ -1,0 +1,42 @@
+<div class="shell">
+  <aside>
+    <div class="brand">
+      <span class="mark">WS</span>
+      <div>
+        <strong>Workflow SLA</strong>
+        <small>Approval engine</small>
+      </div>
+    </div>
+    <nav>
+      <a routerLink="/dashboard" routerLinkActive="active">Overview</a>
+      <a routerLink="/requests" routerLinkActive="active">Requests</a>
+      @if (auth.hasAnyRole(['Approver', 'Admin'])) {
+        <a routerLink="/inbox" routerLinkActive="active">Inbox</a>
+      }
+      @if (auth.hasRole('Admin')) {
+        <a routerLink="/templates" routerLinkActive="active">Templates</a>
+      }
+      @if (auth.hasAnyRole(['Approver', 'Admin'])) {
+        <a routerLink="/audit" routerLinkActive="active">Audit log</a>
+      }
+    </nav>
+    <div class="session">
+      <div>
+        <strong>{{ auth.user()?.displayName }}</strong>
+        <small>{{ auth.user()?.roles?.join(' · ') }}</small>
+      </div>
+      <button class="btn ghost" type="button" (click)="logout()">Sign out</button>
+    </div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <span class="live" [class.on]="realtime.connected()">{{ realtime.connected() ? 'Live' : 'Connecting' }}</span>
+      @if (realtime.lastAlert(); as alert) {
+        <a class="alert" [routerLink]="['/requests', alert.requestId]">{{ alert.message }}</a>
+      }
+    </header>
+    <section class="content">
+      <router-outlet />
+    </section>
+  </main>
+</div>

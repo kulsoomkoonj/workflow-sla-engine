@@ -1,0 +1,27 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Immutable audit log</h1>
+      <p>{{ total() }} recorded events. Entries cannot be edited or deleted.</p>
+    </div>
+  </div>
+  <div class="filters card">
+    <input placeholder="Search actor, action, or summary" [ngModel]="search()" (ngModelChange)="search.set($event)" (keyup.enter)="reload()">
+    <button class="btn secondary" type="button" (click)="reload()">Search</button>
+  </div>
+  <section class="card">
+    <table class="table">
+      <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Summary</th></tr></thead>
+      <tbody>
+        @for (event of items(); track event.id) {
+          <tr>
+            <td>{{ formatWhen(event.occurredAt) }}</td>
+            <td>{{ event.actorDisplayName }}</td>
+            <td><span class="pill">{{ event.action }}</span></td>
+            <td>{{ event.summary }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</div>
