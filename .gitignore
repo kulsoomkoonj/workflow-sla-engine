@@ -1,0 +1,27 @@
+# Build
+**/bin/
+**/obj/
+**/dist/
+**/coverage/
+**/.angular/
+**/node_modules/
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*

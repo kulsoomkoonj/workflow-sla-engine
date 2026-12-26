@@ -1,0 +1,45 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Requests</h1>
+      <p>{{ total() }} records in the current view.</p>
+    </div>
+    <a class="btn" routerLink="/requests/new">Submit request</a>
+  </div>
+  <div class="filters card">
+    <input placeholder="Search number, title, or template" [ngModel]="search()" (ngModelChange)="search.set($event)" (keyup.enter)="reload()">
+    <select [ngModel]="status()" (ngModelChange)="status.set($event); reload()">
+      @for (option of statuses; track option) {
+        <option [value]="option">{{ option || 'All statuses' }}</option>
+      }
+    </select>
+    <button class="btn secondary" type="button" (click)="reload()">Filter</button>
+  </div>
+  <section class="card">
+    <table class="table">
+      <thead>
+        <tr><th>Request</th><th>Template</th><th>Status</th><th>Stage</th><th>SLA</th><th>Updated</th></tr>
+      </thead>
+      <tbody>
+        @for (item of items(); track item.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/requests', item.id]"><strong>{{ item.requestNumber }}</strong></a>
+              <div class="muted">{{ item.title }}</div>
+            </td>
+            <td>{{ item.templateName }}</td>
+            <td><span class="pill info">{{ item.status }}</span></td>
+            <td>{{ item.currentStageName || '—' }}</td>
+            <td>
+              <span class="pill" [class.ok]="item.currentSlaState === 'healthy'" [class.warn]="item.currentSlaState === 'approaching'" [class.danger]="item.currentSlaState === 'breached'">
+                {{ slaLabel(item.currentSlaState) }}
+              </span>
+            </td>
+            <td>{{ formatWhen(item.updatedAt) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (items().length === 0) { <p class="empty">No requests match this filter.</p> }
+  </section>
+</div>

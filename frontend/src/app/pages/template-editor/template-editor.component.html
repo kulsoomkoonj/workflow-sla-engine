@@ -1,0 +1,43 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>{{ templateId() ? 'Edit template' : 'New template' }}</h1>
+      <p>Order stages, assign the required role, and set the SLA clock in hours.</p>
+    </div>
+  </div>
+  <form class="card form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="row">
+      <div class="field"><label>Name</label><input formControlName="name"></div>
+      <div class="field"><label>Category</label><input formControlName="category"></div>
+    </div>
+    <div class="field"><label>Description</label><textarea formControlName="description"></textarea></div>
+    <div formArrayName="stages" class="stages">
+      @for (stage of stages.controls; track $index; let i = $index) {
+        <div class="stage" [formGroupName]="i">
+          <div class="stage-head">
+            <strong>Stage {{ i + 1 }}</strong>
+            <div>
+              <button class="btn ghost" type="button" (click)="move(i, -1)">Up</button>
+              <button class="btn ghost" type="button" (click)="move(i, 1)">Down</button>
+              <button class="btn ghost" type="button" (click)="removeStage(i)">Remove</button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Name</label><input formControlName="name"></div>
+            <div class="field">
+              <label>Required role</label>
+              <select formControlName="requiredRole">
+                @for (role of roles; track role) { <option [value]="role">{{ role }}</option> }
+              </select>
+            </div>
+            <div class="field"><label>SLA hours</label><input type="number" formControlName="slaHours"></div>
+          </div>
+          <div class="field"><label>Instructions</label><textarea formControlName="instructions"></textarea></div>
+        </div>
+      }
+    </div>
+    <button class="btn secondary" type="button" (click)="addStage()">Add stage</button>
+    @if (error()) { <p class="error">{{ error() }}</p> }
+    <button class="btn" type="submit">Save template</button>
+  </form>
+</div>
