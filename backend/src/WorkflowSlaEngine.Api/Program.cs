@@ -14,6 +14,7 @@ using WorkflowSlaEngine.Infrastructure;
 using WorkflowSlaEngine.Infrastructure.Persistence;
 using WorkflowSlaEngine.Infrastructure.Seeding;
 
+Log.CloseAndFlush();
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
     .CreateBootstrapLogger();
@@ -125,7 +126,12 @@ try
         if (!app.Environment.IsEnvironment("Testing"))
         {
             var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
-            await seeder.SeedAsync();
+            await seeder.EnsureRolesAsync();
+
+            if (DemoSeedGate.ShouldSeedDemoData(app.Environment, app.Configuration, logger))
+            {
+                await seeder.SeedAsync();
+            }
         }
     }
 
