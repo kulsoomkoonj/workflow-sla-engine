@@ -75,13 +75,15 @@ Angular 19 standalone application with Signals, reactive forms, route guards, HT
 
 ## Demo accounts
 
+Published demo accounts exist only when demo seeding is enabled. `Seed:DemoData` defaults to `false`. The Development environment enables seeding by default so `dotnet run` still creates these users. Docker Compose sets `Seed__DemoData=true` explicitly. Production never creates these accounts, even if the flag is set, and logs a warning if it is.
+
 | Username | Password | Roles |
 | --- | --- | --- |
 | `admin` | `Admin123!` | Admin, Approver, Requester |
 | `approver` | `Approver123!` | Approver |
 | `requester` | `Requester123!` | Requester |
 
-Seeded templates: Cloud Infrastructure Budget, Production Access, Vendor Onboarding, Contract Sign-off. Sample requests include healthy, approaching, breached, approved, rejected, returned, and draft states.
+When seeding is enabled, templates include Cloud Infrastructure Budget, Production Access, Vendor Onboarding, and Contract Sign-off. Sample requests include healthy, approaching, breached, approved, rejected, returned, and draft states.
 
 ## Run with Docker Compose
 
@@ -93,7 +95,7 @@ docker compose up --build
 - Swagger: [http://localhost:8080/swagger](http://localhost:8080/swagger)
 - Health: [http://localhost:8080/api/health](http://localhost:8080/api/health)
 
-The API applies EF Core migrations and seeds synthetic data on startup. PostgreSQL stays on the Compose network and is not published to the host.
+The API applies EF Core migrations on startup and creates Identity roles. Docker Compose runs the API as Development and sets `Seed__DemoData=true`, so the published demo accounts and synthetic sample data are created for local use. PostgreSQL stays on the Compose network and is not published to the host.
 
 ## Local development
 
@@ -103,7 +105,7 @@ Requirements: .NET 9 SDK, Node 22, PostgreSQL 16. Copy `.env.example` if you wan
 # database
 createdb workflow_sla   # or use the connection string in appsettings.json
 
-# API
+# API (Development enables demo seeding by default)
 cd backend
 dotnet ef database update --project src/WorkflowSlaEngine.Infrastructure --startup-project src/WorkflowSlaEngine.Api
 dotnet run --project src/WorkflowSlaEngine.Api
@@ -158,6 +160,7 @@ Errors use RFC 7807 problem details. Login and refresh are rate limited.
 - Each request stage carries a `ConcurrencyStamp`. Clients must send the stamp they loaded. A stale stamp, or a concurrent EF Core update, returns 409 Conflict.
 - Audit events are immutable at the persistence layer.
 - CORS is origin-restricted and credentialed for the refresh cookie.
+- Demo accounts with published passwords are created only when demo seeding is enabled. The default is off. Development enables seeding unless `Seed:DemoData` is explicitly `false`. Production never seeds demo accounts, even if `Seed:DemoData` is set, and logs a warning in that case.
 
 ## Honest limitations
 
@@ -166,7 +169,7 @@ Errors use RFC 7807 problem details. Login and refresh are rate limited.
 - File attachments, email/SMS notification, and multi-tenant isolation are out of scope.
 - The SLA monitor is a single-process poller. Horizontal scale would need a lease or `FOR UPDATE SKIP LOCKED` claim.
 - Refresh cookies are `Secure` only on HTTPS. Local HTTP demo traffic uses `SameSite=Lax` without `Secure`.
-- Seed data and signing keys are for local demonstration only.
+- Seed data and signing keys are for local demonstration only. Do not enable demo seeding on a shared or internet-facing deployment. Production refuses to create the published demo accounts.
 
 ## AI-Assisted Development Disclosure
 

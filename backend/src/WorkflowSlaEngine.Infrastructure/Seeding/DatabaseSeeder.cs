@@ -31,6 +31,8 @@ public sealed class DatabaseSeeder
         _logger = logger;
     }
 
+    public Task EnsureRolesAsync() => SeedRolesAsync();
+
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         await SeedRolesAsync();
