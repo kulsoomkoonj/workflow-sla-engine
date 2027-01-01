@@ -155,6 +155,7 @@ Errors use RFC 7807 problem details. Login and refresh are rate limited.
 - Passwords are hashed with ASP.NET Core Identity (PBKDF2).
 - Access tokens are short-lived JWTs. Refresh tokens are stored hashed, rotated on use, and issued as `HttpOnly` cookies.
 - Authorization is policy-based: `AdminOnly`, `ApproverOrAdmin`, `RequesterOrAdmin`, plus stage-level required-role checks.
+- Approvers cannot approve, reject, or request changes on a request they submitted themselves.
 - Each request stage carries a `ConcurrencyStamp`. Clients must send the stamp they loaded. A stale stamp, or a concurrent EF Core update, returns 409 Conflict.
 - Audit events are immutable at the persistence layer.
 - CORS is origin-restricted and credentialed for the refresh cookie.

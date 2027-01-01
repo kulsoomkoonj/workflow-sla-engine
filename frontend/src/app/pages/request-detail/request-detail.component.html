@@ -50,7 +50,7 @@
       </section>
     </div>
 
-    @if (item.canActOnCurrentStage && currentStage(); as stage) {
+    @if (canDecide() && currentStage(); as stage) {
       <section class="card decision">
         <h2>Decision · {{ stage.name }}</h2>
         <p class="muted">{{ stage.instructions }}</p>

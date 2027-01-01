@@ -24,6 +24,22 @@ public sealed class DomainUnitTests
     }
 
     [Fact]
+    public void Self_decision_is_forbidden()
+    {
+        var userId = Guid.NewGuid();
+        var act = () => StageTransitions.EnsureIndependentDecision(userId, userId);
+        act.Should().Throw<ForbiddenException>()
+            .WithMessage("You cannot decide on a request you submitted.");
+    }
+
+    [Fact]
+    public void Decision_by_a_different_user_is_allowed()
+    {
+        var act = () => StageTransitions.EnsureIndependentDecision(Guid.NewGuid(), Guid.NewGuid());
+        act.Should().NotThrow();
+    }
+
+    [Fact]
     public void Sla_state_marks_overdue_active_stage_as_breached()
     {
         var stage = new RequestStage

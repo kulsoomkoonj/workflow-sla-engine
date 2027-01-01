@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, effect, inject, signal } from '@angular/c
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { formatMoney, formatWhen, slaLabel } from '../../core/format';
 import { RequestDetail, RequestStage } from '../../core/models';
 import { RealtimeService } from '../../core/realtime.service';
@@ -14,6 +15,7 @@ import { RealtimeService } from '../../core/realtime.service';
 })
 export class RequestDetailComponent implements OnInit, OnDestroy {
   private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly realtime = inject(RealtimeService);
 
@@ -49,6 +51,12 @@ export class RequestDetailComponent implements OnInit, OnDestroy {
     return this.request()?.stages.find((stage) => stage.status === 'Active' || stage.status === 'Escalated');
   }
 
+  canDecide(): boolean {
+    const item = this.request();
+    const userId = this.auth.user()?.id;
+    return !!item?.canActOnCurrentStage && !!userId && item.requesterId !== userId;
+  }
+
   reload(): void {
     this.api.request(this.requestId).subscribe({
       next: (request) => this.request.set(request),
@@ -71,7 +79,7 @@ export class RequestDetailComponent implements OnInit, OnDestroy {
   decide(kind: 'approve' | 'changes' | 'reject'): void {
     const request = this.request();
     const stage = this.currentStage();
-    if (!request || !stage) {
+    if (!request || !stage || !this.canDecide()) {
       return;
     }
     if (kind !== 'approve' && !this.rationale().trim()) {
@@ -96,7 +104,9 @@ export class RequestDetailComponent implements OnInit, OnDestroy {
         this.busy.set(false);
         this.error.set(err.status === 409
           ? 'Another approver already acted on this stage. The timeline has been refreshed.'
-          : 'The decision could not be recorded.');
+          : err.status === 403 && err.error?.detail
+            ? err.error.detail
+            : 'The decision could not be recorded.');
         this.reload();
       }
     });

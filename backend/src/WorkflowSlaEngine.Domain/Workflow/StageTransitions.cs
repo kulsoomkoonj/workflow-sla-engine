@@ -21,6 +21,14 @@ public static class StageTransitions
         }
     }
 
+    public static void EnsureIndependentDecision(Guid requesterId, Guid actorUserId)
+    {
+        if (requesterId == actorUserId)
+        {
+            throw new ForbiddenException("You cannot decide on a request you submitted.");
+        }
+    }
+
     public static void EnsureRationale(StageDecision decision, string? rationale)
     {
         if (decision is StageDecision.Reject or StageDecision.RequestChanges

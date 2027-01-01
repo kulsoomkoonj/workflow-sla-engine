@@ -75,6 +75,7 @@ public static class Mappers
         var current = request.Stages.FirstOrDefault(s => StageTransitions.IsActionable(s.Status));
         var canAct = current is not null
                      && request.Status == RequestStatus.InProgress
+                     && request.RequesterId != user.UserId
                      && (user.IsInRole(AppRoles.Admin) || user.IsInRole(current.RequiredRole));
         var canEdit = request.RequesterId == user.UserId
                       && request.Status is RequestStatus.Draft or RequestStatus.ChangesRequested;
