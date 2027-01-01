@@ -354,6 +354,8 @@ public sealed class RequestService
             throw new ForbiddenException($"This stage requires the {stage.RequiredRole} role.");
         }
 
+        StageTransitions.EnsureIndependentDecision(request.RequesterId, _user.UserId);
+
         StageTransitions.EnsureConcurrency(stage.ConcurrencyStamp, action.ConcurrencyStamp);
 
         var now = _clock.UtcNow;
